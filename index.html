@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ゲームプランナー職応募用ポートフォリオ『本質的「遊び」の思考ノート』の試遊版一覧。">
+  <title>試遊版一覧｜本質的「遊び」の思考ノート</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./games.config.js"></script>
+  <script defer src="./portal.js"></script>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <p class="portfolio-type">ゲームプランナー ポートフォリオ</p>
+      <h1>本質的「遊び」の<span>思考ノート</span></h1>
+    </header>
+    <main>
+      <h2 class="section-title">試遊版一覧</h2>
+      <div id="games" class="games">
+        <p>作品一覧が表示されない場合は、ZIPを「すべて展開」してから、展開先の <code>index.html</code> を開いてください。</p>
+      </div>
+      <noscript><p>試遊版一覧を見るには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+    </main>
+  </div>
+
+  <template id="game-template">
+    <article class="game">
+      <figure class="media">
+        <div class="placeholder"><span>スクリーンショット準備中</span></div>
+      </figure>
+      <div class="game-content">
+        <p class="theme-number" lang="en"></p>
+        <h3 class="game-title"></h3>
+        <p class="reading" hidden></p>
+        <dl class="details">
+          <div><dt>テーマ</dt><dd class="theme"></dd></div>
+          <div><dt>コンセプト</dt><dd class="concept"></dd></div>
+          <div><dt>操作環境</dt><dd class="environment"></dd></div>
+        </dl>
+        <p class="game-access"></p>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
