@@ -1,6 +1,7 @@
 (() => {
   const list = document.querySelector("#games");
   const template = document.querySelector("#game-template");
+  let activeVideo;
 
   function publishedUrl(value = "") {
     try {
@@ -11,8 +12,7 @@
     }
   }
 
-  function addScreenshot(card, game) {
-    const source = game.screenshot?.trim();
+  function addScreenshot(card, game, source = game.screenshot?.trim()) {
     if (!source) return;
 
     const media = card.querySelector(".media");
@@ -34,6 +34,70 @@
     }, { once: true });
     media.append(image);
     image.src = source;
+  }
+
+  function selectVideo(video) {
+    if (activeVideo === video) return;
+    const previousVideo = activeVideo;
+    activeVideo = video;
+    previousVideo?.pause();
+  }
+
+  function addGameMedia(card, game) {
+    const source = game.video?.trim();
+    if (!source) {
+      addScreenshot(card, game);
+      return;
+    }
+
+    const poster = game.videoPoster?.trim() || game.screenshot?.trim();
+    const media = card.querySelector(".media");
+    media.querySelector(".placeholder span").textContent = "プレイ動画";
+    addScreenshot(card, game, poster);
+
+    const start = document.createElement("button");
+    start.type = "button";
+    start.className = "video-start";
+    start.textContent = "▶ 動画を再生";
+    start.setAttribute("aria-label", `${game.title}のプレイ動画を再生`);
+
+    const video = document.createElement("video");
+    video.className = "game-video";
+    video.hidden = true;
+    video.preload = "none";
+    video.playsInline = true;
+    video.defaultMuted = true;
+    video.muted = true;
+    video.loop = true;
+    video.controls = true;
+    video.setAttribute("aria-label", `${game.title}のプレイ動画`);
+
+    function showPlaybackError() {
+      if (video.hidden) return;
+      if (activeVideo === video) activeVideo = undefined;
+      video.hidden = true;
+      start.hidden = false;
+      start.textContent = "動画の再生をやり直す";
+      start.setAttribute("aria-label", `${game.title}のプレイ動画を再読み込みして再生`);
+    }
+
+    start.addEventListener("click", () => {
+      selectVideo(video);
+      start.hidden = true;
+      video.hidden = false;
+      if (poster) video.poster = poster;
+      video.src = source;
+      video.play().catch((error) => {
+        if (error.name !== "AbortError") showPlaybackError();
+      });
+      video.focus();
+    });
+    video.addEventListener("play", () => {
+      if (!video.paused) selectVideo(video);
+    });
+    video.addEventListener("error", showPlaybackError);
+
+    media.append(video, start);
   }
 
   if (typeof GAMES === "undefined" || !Array.isArray(GAMES)) {
@@ -82,7 +146,7 @@
       access.append(status);
     }
 
-    addScreenshot(card, game);
+    addGameMedia(card, game);
     list.append(card);
   });
 })();
